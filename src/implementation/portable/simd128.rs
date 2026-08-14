@@ -1,4 +1,3 @@
-//! Contains the portable SIMD UTF-8 validation implementation.
 
 #![allow(clippy::too_many_arguments)]
 #![allow(clippy::needless_pass_by_value, clippy::pedantic, clippy::all)]
@@ -6,7 +5,6 @@ use crate::implementation::helpers::Utf8CheckAlgorithm;
 use core::simd::prelude::*;
 use core::simd::{simd_swizzle, u8x16};
 
-// Portable SIMD primitives
 type SimdU8Value = crate::implementation::helpers::SimdU8Value<u8x16>;
 
 impl SimdU8Value {
@@ -44,11 +42,7 @@ impl SimdU8Value {
         v29: u8,
         v30: u8,
         v31: u8,
-    ) -> Self {
-        Self::from(u8x16::from_array([
-            v16, v17, v18, v19, v20, v21, v22, v23, v24, v25, v26, v27, v28, v29, v30, v31,
-        ]))
-    }
+    ) -> Self { panic!("STUB: not implemented") }
 
     #[inline]
     fn repeat_16(
@@ -68,121 +62,58 @@ impl SimdU8Value {
         v13: u8,
         v14: u8,
         v15: u8,
-    ) -> Self {
-        Self::from(u8x16::from_array([
-            v0, v1, v2, v3, v4, v5, v6, v7, v8, v9, v10, v11, v12, v13, v14, v15,
-        ]))
-    }
+    ) -> Self { panic!("STUB: not implemented") }
 
     #[inline]
-    unsafe fn load_from(ptr: *const u8) -> Self {
-        Self::from(ptr.cast::<u8x16>().read_unaligned())
-    }
+    unsafe fn load_from(ptr: *const u8) -> Self { panic!("STUB: not implemented") }
 
     #[inline]
-    fn lookup_16(self, tbl: Self) -> Self {
-        // We need to ensure that 'self' only contains the lower 4 bits, unlike the avx instruction
-        // this will otherwise lead to bad results
-        let idx: u8x16 = self.0;
-        let src: u8x16 = tbl.0;
-        let res = src.swizzle_dyn(idx);
-        Self::from(res)
-    }
+    fn lookup_16(self, tbl: Self) -> Self { panic!("STUB: not implemented") }
 
     #[inline]
-    fn splat(val: u8) -> Self {
-        #[allow(clippy::cast_possible_wrap)]
-        Self::from(u8x16::splat(val))
-    }
+    fn splat(val: u8) -> Self { panic!("STUB: not implemented") }
 
     #[inline]
-    fn splat0() -> Self {
-        Self::from(u8x16::splat(0))
-    }
+    fn splat0() -> Self { panic!("STUB: not implemented") }
 
     #[inline]
-    fn or(self, b: Self) -> Self {
-        Self::from(self.0 | b.0)
-    }
+    fn or(self, b: Self) -> Self { panic!("STUB: not implemented") }
 
     #[inline]
-    fn and(self, b: Self) -> Self {
-        Self::from(self.0 & b.0)
-    }
+    fn and(self, b: Self) -> Self { panic!("STUB: not implemented") }
 
     #[inline]
-    fn xor(self, b: Self) -> Self {
-        Self::from(self.0 ^ b.0)
-    }
+    fn xor(self, b: Self) -> Self { panic!("STUB: not implemented") }
 
     #[inline]
-    fn saturating_sub(self, b: Self) -> Self {
-        Self::from(self.0.saturating_sub(b.0))
-    }
-
-    // ugly but shr<N> requires const generics
-    #[inline]
-    fn shr4(self) -> Self {
-        Self::from(self.0 >> 4)
-    }
+    fn saturating_sub(self, b: Self) -> Self { panic!("STUB: not implemented") }
 
     #[inline]
-    fn prev1(self, prev: Self) -> Self {
-        Self::from(simd_swizzle!(
-            self.0,
-            prev.0,
-            [31, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14,]
-        ))
-    }
-
-    // ugly but prev<N> requires const generics
-    #[inline]
-    fn prev2(self, prev: Self) -> Self {
-        Self::from(simd_swizzle!(
-            self.0,
-            prev.0,
-            [30, 31, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13,]
-        ))
-    }
-
-    // ugly but prev<N> requires const generics
-    #[inline]
-    fn prev3(self, prev: Self) -> Self {
-        Self::from(simd_swizzle!(
-            self.0,
-            prev.0,
-            [29, 30, 31, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12,]
-        ))
-    }
+    fn shr4(self) -> Self { panic!("STUB: not implemented") }
 
     #[inline]
-    fn any_bit_set(self) -> bool {
-        if HAS_FAST_REDUCE_MAX {
-            self.0.reduce_max() != 0
-        } else {
-            self.0 != u8x16::splat(0)
-        }
-    }
+    fn prev1(self, prev: Self) -> Self { panic!("STUB: not implemented") }
 
     #[inline]
-    fn is_ascii(self) -> bool {
-        if HAS_FAST_REDUCE_MAX {
-            self.0.reduce_max() < 0b1000_0000
-        } else {
-            (self.0 & u8x16::splat(0b1000_0000)) == u8x16::splat(0)
-        }
-    }
+    fn prev2(self, prev: Self) -> Self { panic!("STUB: not implemented") }
+
+    #[inline]
+    fn prev3(self, prev: Self) -> Self { panic!("STUB: not implemented") }
+
+    #[inline]
+    fn any_bit_set(self) -> bool { panic!("STUB: not implemented") }
+
+    #[inline]
+    fn is_ascii(self) -> bool { panic!("STUB: not implemented") }
 }
 
 impl From<u8x16> for SimdU8Value {
     #[inline]
-    fn from(val: u8x16) -> Self {
-        Self(val)
-    }
+    fn from(val: u8x16) -> Self { panic!("STUB: not implemented") }
 }
 
 #[inline]
-unsafe fn simd_prefetch(_ptr: *const u8) {}
+unsafe fn simd_prefetch(_ptr: *const u8) { panic!("STUB: not implemented") }
 
 #[cfg(all(
     any(target_arch = "aarch64", target_arch = "arm"),

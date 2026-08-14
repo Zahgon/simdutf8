@@ -1,4 +1,3 @@
-//! Contains the x86-64/x86 AVX2 UTF-8 validation implementation.
 
 #[cfg(target_arch = "x86")]
 use core::arch::x86::{
@@ -16,8 +15,6 @@ use core::arch::x86_64::{
 };
 
 use crate::implementation::helpers::Utf8CheckAlgorithm;
-
-// AVX 2 SIMD primitives
 
 type SimdU8Value = crate::implementation::helpers::SimdU8Value<__m256i>;
 
@@ -59,14 +56,7 @@ impl SimdU8Value {
         v29: u8,
         v30: u8,
         v31: u8,
-    ) -> Self {
-        Self::from(_mm256_setr_epi8(
-            v0 as i8, v1 as i8, v2 as i8, v3 as i8, v4 as i8, v5 as i8, v6 as i8, v7 as i8,
-            v8 as i8, v9 as i8, v10 as i8, v11 as i8, v12 as i8, v13 as i8, v14 as i8, v15 as i8,
-            v16 as i8, v17 as i8, v18 as i8, v19 as i8, v20 as i8, v21 as i8, v22 as i8, v23 as i8,
-            v24 as i8, v25 as i8, v26 as i8, v27 as i8, v28 as i8, v29 as i8, v30 as i8, v31 as i8,
-        ))
-    }
+    ) -> Self { panic!("STUB: not implemented") }
 
     #[flexpect::e(clippy::too_many_arguments)]
     #[target_feature(enable = "avx2")]
@@ -88,128 +78,75 @@ impl SimdU8Value {
         v13: u8,
         v14: u8,
         v15: u8,
-    ) -> Self {
-        Self::from_32_cut_off_leading(
-            v0, v1, v2, v3, v4, v5, v6, v7, v8, v9, v10, v11, v12, v13, v14, v15, v0, v1, v2, v3,
-            v4, v5, v6, v7, v8, v9, v10, v11, v12, v13, v14, v15,
-        )
-    }
+    ) -> Self { panic!("STUB: not implemented") }
 
     #[flexpect::e(clippy::cast_ptr_alignment)]
     #[target_feature(enable = "avx2")]
     #[inline]
-    unsafe fn load_from(ptr: *const u8) -> Self {
-        Self::from(_mm256_loadu_si256(ptr.cast::<__m256i>()))
-    }
+    unsafe fn load_from(ptr: *const u8) -> Self { panic!("STUB: not implemented") }
 
     #[target_feature(enable = "avx2")]
     #[inline]
-    unsafe fn lookup_16(self, tbl: Self) -> Self {
-        Self::from(_mm256_shuffle_epi8(tbl.0, self.0))
-    }
+    unsafe fn lookup_16(self, tbl: Self) -> Self { panic!("STUB: not implemented") }
 
     #[flexpect::e(clippy::cast_possible_wrap)]
     #[target_feature(enable = "avx2")]
     #[inline]
-    unsafe fn splat(val: u8) -> Self {
-        Self::from(_mm256_set1_epi8(val as i8))
-    }
+    unsafe fn splat(val: u8) -> Self { panic!("STUB: not implemented") }
 
     #[target_feature(enable = "avx2")]
     #[inline]
-    unsafe fn splat0() -> Self {
-        Self::from(_mm256_setzero_si256())
-    }
+    unsafe fn splat0() -> Self { panic!("STUB: not implemented") }
 
     #[target_feature(enable = "avx2")]
     #[inline]
-    unsafe fn or(self, b: Self) -> Self {
-        Self::from(_mm256_or_si256(self.0, b.0))
-    }
+    unsafe fn or(self, b: Self) -> Self { panic!("STUB: not implemented") }
 
     #[target_feature(enable = "avx2")]
     #[inline]
-    unsafe fn and(self, b: Self) -> Self {
-        Self::from(_mm256_and_si256(self.0, b.0))
-    }
+    unsafe fn and(self, b: Self) -> Self { panic!("STUB: not implemented") }
 
     #[target_feature(enable = "avx2")]
     #[inline]
-    unsafe fn xor(self, b: Self) -> Self {
-        Self::from(_mm256_xor_si256(self.0, b.0))
-    }
+    unsafe fn xor(self, b: Self) -> Self { panic!("STUB: not implemented") }
 
     #[target_feature(enable = "avx2")]
     #[inline]
-    unsafe fn saturating_sub(self, b: Self) -> Self {
-        Self::from(_mm256_subs_epu8(self.0, b.0))
-    }
-
-    // ugly but shr<N> requires const generics
-    #[target_feature(enable = "avx2")]
-    #[inline]
-    unsafe fn shr4(self) -> Self {
-        Self::from(_mm256_srli_epi16(self.0, 4)).and(Self::splat(0xFF >> 4))
-    }
-
-    // ugly but prev<N> requires const generics
-    #[target_feature(enable = "avx2")]
-    #[inline]
-    unsafe fn prev1(self, prev: Self) -> Self {
-        Self::from(_mm256_alignr_epi8(
-            self.0,
-            _mm256_permute2x128_si256(prev.0, self.0, 0x21),
-            16 - 1,
-        ))
-    }
-
-    // ugly but prev<N> requires const generics
-    #[target_feature(enable = "avx2")]
-    #[inline]
-    unsafe fn prev2(self, prev: Self) -> Self {
-        Self::from(_mm256_alignr_epi8(
-            self.0,
-            _mm256_permute2x128_si256(prev.0, self.0, 0x21),
-            16 - 2,
-        ))
-    }
-
-    // ugly but prev<N> requires const generics
-    #[target_feature(enable = "avx2")]
-    #[inline]
-    unsafe fn prev3(self, prev: Self) -> Self {
-        Self::from(_mm256_alignr_epi8(
-            self.0,
-            _mm256_permute2x128_si256(prev.0, self.0, 0x21),
-            16 - 3,
-        ))
-    }
+    unsafe fn saturating_sub(self, b: Self) -> Self { panic!("STUB: not implemented") }
 
     #[target_feature(enable = "avx2")]
     #[inline]
-    unsafe fn any_bit_set(self) -> bool {
-        _mm256_testz_si256(self.0, self.0) != 1
-    }
+    unsafe fn shr4(self) -> Self { panic!("STUB: not implemented") }
 
     #[target_feature(enable = "avx2")]
     #[inline]
-    unsafe fn is_ascii(self) -> bool {
-        _mm256_movemask_epi8(self.0) == 0
-    }
+    unsafe fn prev1(self, prev: Self) -> Self { panic!("STUB: not implemented") }
+
+    #[target_feature(enable = "avx2")]
+    #[inline]
+    unsafe fn prev2(self, prev: Self) -> Self { panic!("STUB: not implemented") }
+
+    #[target_feature(enable = "avx2")]
+    #[inline]
+    unsafe fn prev3(self, prev: Self) -> Self { panic!("STUB: not implemented") }
+
+    #[target_feature(enable = "avx2")]
+    #[inline]
+    unsafe fn any_bit_set(self) -> bool { panic!("STUB: not implemented") }
+
+    #[target_feature(enable = "avx2")]
+    #[inline]
+    unsafe fn is_ascii(self) -> bool { panic!("STUB: not implemented") }
 }
 
 impl From<__m256i> for SimdU8Value {
     #[inline]
-    fn from(val: __m256i) -> Self {
-        Self(val)
-    }
+    fn from(val: __m256i) -> Self { panic!("STUB: not implemented") }
 }
 
 #[target_feature(enable = "avx2")]
 #[inline]
-unsafe fn simd_prefetch(ptr: *const u8) {
-    _mm_prefetch(ptr.cast::<i8>(), _MM_HINT_T0);
-}
+unsafe fn simd_prefetch(ptr: *const u8) { panic!("STUB: not implemented") }
 
 const PREFETCH: bool = true;
 use crate::implementation::helpers::TempSimdChunkA32 as TempSimdChunk;

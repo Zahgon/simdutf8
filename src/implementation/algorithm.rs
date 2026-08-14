@@ -1,7 +1,4 @@
-/// Macros requires newtypes in scope:
-/// `SimdU8Value` - implementation of SIMD primitives
-/// `SimdInput` - which  holds 64 bytes of SIMD input
-/// `TempSimdChunk` - correctly aligned `TempSimdChunk`, either `TempSimdChunkA16` or `TempSimdChunkA32`
+
 macro_rules! algorithm_simd {
     ($(#[$feat:meta])*) => {
         use crate::{basic, compat};
@@ -68,11 +65,6 @@ macro_rules! algorithm_simd {
                 self.error.any_bit_set()
             }
 
-            /// Lookup tables used by `check_special_cases`, returns
-            /// `(byte_1_high, byte_1_low, byte_2_high)`
-            ///
-            /// In optimized builds the returned values compile to constants, which are
-            /// directly loaded into SIMD registers.
             $(#[$feat])*
             #[inline]
             unsafe fn special_case_tables() -> (SimdU8Value, SimdU8Value, SimdU8Value) {
@@ -169,8 +161,7 @@ macro_rules! algorithm_simd {
             $(#[$feat])*
             #[inline]
             unsafe fn check_block(&mut self, input: SimdInput) {
-                // WORKAROUND
-                // necessary because the for loop is not unrolled on ARM64
+                
                 if input.vals.len() == 1 {
                     self.check_bytes(*input.vals.as_ptr());
                     self.incomplete = Self::is_incomplete(*input.vals.as_ptr());
@@ -190,15 +181,6 @@ macro_rules! algorithm_simd {
             }
         }
 
-        /// Validation implementation for CPUs supporting the SIMD extension (see module).
-        ///
-        /// # Errors
-        /// Returns the zero-sized [`basic::Utf8Error`] on failure.
-        ///
-        /// # Safety
-        /// This function is inherently unsafe because it is compiled with SIMD extensions
-        /// enabled. Make sure that the CPU supports it before calling.
-        ///
         $(#[$feat])*
         #[inline]
         pub unsafe fn validate_utf8_basic(
@@ -240,15 +222,6 @@ macro_rules! algorithm_simd {
             }
         }
 
-        /// Validation implementation for CPUs supporting the SIMD extension (see module).
-        ///
-        /// # Errors
-        /// Returns [`compat::Utf8Error`] with detailed error information on failure.
-        ///
-        /// # Safety
-        /// This function is inherently unsafe because it is compiled with SIMD extensions
-        /// enabled. Make sure that the CPU supports it before calling.
-        ///
         $(#[$feat])*
         #[inline]
         pub unsafe fn validate_utf8_compat(
@@ -262,7 +235,7 @@ macro_rules! algorithm_simd {
 
         $(#[$feat])*
         #[inline]
-        #[flexpect::e(clippy::redundant_else)] // more readable
+        #[flexpect::e(clippy::redundant_else)] 
         unsafe fn validate_utf8_compat_simd0(input: &[u8]) -> core::result::Result<(), usize> {
             use crate::implementation::helpers::SIMD_CHUNK_SIZE;
             let len = input.len();
@@ -298,7 +271,7 @@ macro_rules! algorithm_simd {
                             if algorithm.has_error() {
                                 return Err(idx);
                             } else {
-                                // we are in pure ASCII territory again
+                                
                                 only_ascii = true;
                                 idx += SIMD_CHUNK_SIZE;
                                 continue 'outer;
@@ -326,11 +299,6 @@ macro_rules! algorithm_simd {
             }
         }
 
-        /// Low-level implementation of the [`basic::imp::Utf8Validator`] trait.
-        ///
-        /// This is implementation requires CPU SIMD features specified by the module it resides in.
-        /// It is undefined behavior to call it if the required CPU features are not
-        /// available.
         #[cfg(feature = "public_imp")]
         pub struct Utf8ValidatorImp {
             algorithm: Utf8CheckAlgorithm<SimdU8Value>,
@@ -418,11 +386,6 @@ macro_rules! algorithm_simd {
             }
         }
 
-        /// Low-level implementation of the [`basic::imp::ChunkedUtf8Validator`] trait.
-        ///
-        /// This is implementation requires CPU SIMD features specified by the module it resides in.
-        /// It is undefined behavior to call it if the required CPU features are not
-        /// available.
         #[cfg(feature = "public_imp")]
         pub struct ChunkedUtf8ValidatorImp {
             algorithm: Utf8CheckAlgorithm<SimdU8Value>,
@@ -492,11 +455,6 @@ macro_rules! algorithm_simd {
     };
 }
 
-/// Default implementations of `check_special_cases` and `check_multibyte_lengths`
-/// (and its `must_be_2_3_continuation` helper).
-///
-/// Every architecture except AVX-512 invokes this macro. AVX-512 provides its own
-/// micro-optimized versions.
 macro_rules! algorithm_simd_default_special_case_fns {
     ($(#[$feat:meta])*) => {
         impl Utf8CheckAlgorithm<SimdU8Value> {
@@ -521,8 +479,6 @@ macro_rules! algorithm_simd_default_special_case_fns {
                 is_third_byte.or(is_fourth_byte)
             }
 
-            // Slightly different from the original algorithm. The error is or-ed in here to allow
-            // AVX-512 ternlog optimization.
             $(#[$feat])*
             #[inline]
             unsafe fn check_multibyte_lengths(
@@ -643,7 +599,6 @@ macro_rules! simd_input_512_bit {
                     ],
                 }
             }
-
 
             $(#[$feat])*
             #[inline]
